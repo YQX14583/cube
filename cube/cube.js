@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { TrackballControls } from "three/examples/jsm/controls/TrackballControls.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 
 const STICKER_COLORS = {
@@ -21,7 +21,6 @@ function addSticker(cubie, color, position, rotation) {
 
   sticker.position.set(...position);
   sticker.rotation.set(...rotation);
-  sticker.castShadow = true;
   cubie.add(sticker);
 }
 
@@ -35,8 +34,6 @@ function createCubie(x, y, z) {
   });
   const body = new THREE.Mesh(bodyGeometry, bodyMaterial);
 
-  body.castShadow = true;
-  body.receiveShadow = true;
   cubie.add(body);
 
   if (y === 1) {
@@ -91,34 +88,21 @@ export function createCubeViewer(canvas) {
     antialias: true,
   });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   scene.add(new THREE.AmbientLight(0xffffff, 1.5));
 
   const mainLight = new THREE.DirectionalLight(0xffffff, 3);
   mainLight.position.set(4, 7, 5);
-  mainLight.castShadow = true;
-  mainLight.shadow.mapSize.set(1024, 1024);
   scene.add(mainLight);
 
   const cube = createCube();
   scene.add(cube);
 
-  const floor = new THREE.Mesh(
-    new THREE.PlaneGeometry(12, 12),
-    new THREE.ShadowMaterial({ color: 0x000000, opacity: 0.16 }),
-  );
-  floor.rotation.x = -Math.PI / 2;
-  floor.position.y = -2;
-  floor.receiveShadow = true;
-  scene.add(floor);
-
-  const controls = new OrbitControls(camera, canvas);
-  controls.enablePan = false;
-  controls.enableDamping = true;
-  controls.minDistance = 6;
-  controls.maxDistance = 12;
+  const controls = new TrackballControls(camera, canvas);
+  controls.noPan = true;
+  controls.noZoom = true;
+  controls.dynamicDampingFactor = 0.12;
+  controls.rotateSpeed = 3;
 
   function resize() {
     const width = canvas.clientWidth;
@@ -127,6 +111,7 @@ export function createCubeViewer(canvas) {
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
+    controls.handleResize();
   }
 
   function animate() {
