@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="一个可以观察、打乱、还原和导入照片的三阶魔方网页。"
+    />
+    <title>Cube Lab</title>
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Cube Lab</h1>
+      <p>拖动魔方可以改变观察角度，滚轮可以缩放。</p>
+    </header>
+
+    <main>
+      <section class="cube-area" aria-label="三维魔方">
+        <canvas id="cubeCanvas"></canvas>
+      </section>
+
+      <section class="controls" aria-labelledby="controlsTitle">
+        <h2 id="controlsTitle">魔方控制</h2>
+
+        <div class="button-row">
+          <button id="scrambleButton" type="button" disabled>自动打乱</button>
+          <button id="solveButton" type="button" disabled>自动还原</button>
+        </div>
+
+        <label for="photoInput">选择魔方照片</label>
+        <input id="photoInput" type="file" accept="image/*" multiple disabled />
+
+        <p id="statusMessage">第一阶段：3D 魔方观察功能已完成。</p>
+      </section>
+    </main>
+
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>
