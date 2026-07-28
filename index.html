@@ -11,40 +11,56 @@
     <link rel="stylesheet" href="/style.css" />
   </head>
   <body>
-    <header>
+    <header class="site-header">
       <h1>Cube Lab</h1>
+      <p>Interactive 3×3</p>
     </header>
 
-    <main>
+    <main class="workspace">
       <section class="cube-area" aria-label="三维魔方">
         <canvas id="cubeCanvas"></canvas>
       </section>
 
       <section class="controls" aria-labelledby="controlsTitle">
+        <p class="eyebrow">PLAYGROUND</p>
         <h2 id="controlsTitle">魔方控制</h2>
 
         <div class="button-row">
-          <button id="scrambleButton" type="button">自动打乱</button>
-          <button id="solveButton" type="button">自动还原</button>
-          <button id="photoDialogButton" type="button">上传图片</button>
+          <button id="scrambleButton" class="button-primary" type="button">
+            自动打乱
+          </button>
+          <button id="solveButton" class="button-secondary" type="button">
+            自动还原
+          </button>
+          <button
+            id="photoDialogButton"
+            class="button-secondary upload-button"
+            type="button"
+          >
+            从图片导入
+          </button>
         </div>
 
         <div class="key-guide">
-          <h3>键盘转层</h3>
-          <p><kbd>Q</kbd> 白色上层（U）</p>
-          <p><kbd>W</kbd> 黄色下层（D）</p>
-          <p><kbd>E</kbd> 橙色左层（L）</p>
-          <p><kbd>A</kbd> 红色右层（R）</p>
-          <p><kbd>S</kbd> 绿色前层（F）</p>
-          <p><kbd>D</kbd> 蓝色后层（B）</p>
+          <h3>快捷键</h3>
+          <div class="key-grid">
+            <p><kbd>Q</kbd> 白色上层</p>
+            <p><kbd>W</kbd> 黄色下层</p>
+            <p><kbd>E</kbd> 橙色左层</p>
+            <p><kbd>A</kbd> 红色右层</p>
+            <p><kbd>S</kbd> 绿色前层</p>
+            <p><kbd>D</kbd> 蓝色后层</p>
+          </div>
           <small>按住 Shift 再按对应字母，可以反方向转动。</small>
         </div>
 
-        <p id="statusMessage">
-          可以手动转层、使用键盘转层，或点击“自动打乱”快速随机打乱。
-        </p>
+        <div class="status-box">
+          <span class="status-dot" aria-hidden="true"></span>
+          <p id="statusMessage">
+            可以手动转层、使用键盘转层，或点击“自动打乱”快速随机打乱。
+          </p>
+        </div>
       </section>
-
     </main>
 
     <dialog id="photoDialog" class="photo-dialog">
@@ -53,7 +69,13 @@
           <h2 id="photoTitle">从两张照片导入魔方</h2>
           <p>按照下面的两个步骤拍摄、选择并校准照片。</p>
         </div>
-        <button id="closePhotoDialogButton" type="button">关闭</button>
+        <button
+          id="closePhotoDialogButton"
+          class="button-secondary close-button"
+          type="button"
+        >
+          关闭
+        </button>
       </div>
 
       <section aria-labelledby="photoTitle">
@@ -85,10 +107,21 @@
         </div>
 
         <div class="dialog-actions">
-          <button id="recognizeButton" type="button" disabled>
+          <button
+            id="recognizeButton"
+            class="button-primary"
+            type="button"
+            disabled
+          >
             识别照片并导入
           </button>
-          <button id="resetPhotoButton" type="button">清空照片</button>
+          <button
+            id="resetPhotoButton"
+            class="button-secondary"
+            type="button"
+          >
+            清空照片
+          </button>
           <p id="photoStatusMessage" aria-live="polite">
             请先选择两张照片。
           </p>
