@@ -4,32 +4,31 @@
 
 body {
   margin: 0;
-  padding: 24px;
+  padding: 8px 24px 24px;
   background: #f3f3f3;
   color: #222;
   font-family: Arial, Helvetica, sans-serif;
 }
 
 header {
-  max-width: 1000px;
-  margin: 0 auto 20px;
+  max-width: 1200px;
+  margin: 0 auto 12px;
 }
 
 h1 {
-  margin-bottom: 6px;
+  margin: 0;
 }
 
-header p,
 #statusMessage {
   color: #666;
 }
 
 main {
-  max-width: 1000px;
+  max-width: 1200px;
   margin: 0 auto;
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr);
-  gap: 20px;
+  gap: 24px;
 }
 
 .cube-area,
@@ -40,14 +39,16 @@ main {
 }
 
 .cube-area {
-  min-height: 560px;
+  min-height: 672px;
+  display: grid;
+  place-items: center;
   overflow: hidden;
 }
 
 #cubeCanvas {
   display: block;
-  width: 100%;
-  height: 100%;
+  width: min(100%, 653px);
+  height: 560px;
   min-height: 560px;
   cursor: grab;
 }
@@ -144,5 +145,14 @@ label {
   .cube-area,
   #cubeCanvas {
     min-height: 430px;
+  }
+
+  .cube-area {
+    min-height: 516px;
+  }
+
+  #cubeCanvas {
+    width: 100%;
+    height: 430px;
   }
 }
