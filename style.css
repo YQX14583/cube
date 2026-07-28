@@ -11,7 +11,7 @@ body {
 }
 
 header {
-  max-width: 1000px;
+  max-width: 1200px;
   margin: 0 auto 20px;
 }
 
@@ -25,10 +25,10 @@ header p,
 }
 
 main {
-  max-width: 1000px;
+  max-width: 1200px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr);
+  grid-template-columns: minmax(0, 3fr) minmax(260px, 1fr);
   gap: 20px;
 }
 
@@ -40,7 +40,7 @@ main {
 }
 
 .cube-area {
-  min-height: 560px;
+  min-height: 640px;
   overflow: hidden;
 }
 
@@ -48,7 +48,7 @@ main {
   display: block;
   width: 100%;
   height: 100%;
-  min-height: 560px;
+  min-height: 640px;
   cursor: grab;
 }
 
@@ -93,6 +93,42 @@ label {
 
 #statusMessage {
   margin-top: 24px;
+  line-height: 1.5;
+}
+
+.key-guide {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid #ddd;
+}
+
+.key-guide h3 {
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+
+.key-guide p {
+  margin: 8px 0;
+  color: #444;
+}
+
+.key-guide kbd {
+  display: inline-block;
+  min-width: 28px;
+  margin-right: 6px;
+  padding: 3px 6px;
+  border: 1px solid #aaa;
+  border-radius: 4px;
+  background: #f5f5f5;
+  color: #222;
+  font-family: monospace;
+  text-align: center;
+}
+
+.key-guide small {
+  display: block;
+  margin-top: 12px;
+  color: #666;
   line-height: 1.5;
 }
 

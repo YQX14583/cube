@@ -30,6 +30,15 @@ const AXIS_VECTORS = {
   z: new THREE.Vector3(0, 0, 1),
 };
 
+const KEY_TO_MOVE = {
+  Q: "U",
+  W: "D",
+  E: "L",
+  A: "R",
+  S: "F",
+  D: "B",
+};
+
 function easeInOut(value) {
   return value < 0.5
     ? 4 * value * value * value
@@ -447,10 +456,11 @@ export function createCubeViewer(canvas) {
   function handleKeyboard(event) {
     if (event.repeat || event.target instanceof HTMLInputElement) return;
     const key = event.key.toUpperCase();
-    if (!MOVE_DEFINITIONS[key]) return;
+    const moveName = KEY_TO_MOVE[key];
+    if (!moveName) return;
 
     event.preventDefault();
-    move(`${key}${event.shiftKey ? "'" : ""}`);
+    move(`${moveName}${event.shiftKey ? "'" : ""}`);
   }
 
   window.addEventListener("keydown", handleKeyboard);
