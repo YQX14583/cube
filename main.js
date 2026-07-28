@@ -15,10 +15,20 @@ cubeViewer.onMove(function (move, snapshot) {
     `完成步骤 ${move}，当前共操作 ${snapshot.moveHistory.length} 步`;
 });
 
-scrambleButton.addEventListener("click", function () {
-  statusMessage.textContent = "点击了自动打乱按钮";
+scrambleButton.addEventListener("click", async function () {
+  scrambleButton.disabled = true;
+  solveButton.disabled = true;
+  statusMessage.textContent = "正在快速打乱…";
+
+  try {
+    const moves = await cubeViewer.scramble();
+    statusMessage.textContent = `打乱完成：${moves.join(" ")}`;
+  } finally {
+    scrambleButton.disabled = false;
+    solveButton.disabled = false;
+  }
 });
 
 solveButton.addEventListener("click", function () {
-  statusMessage.textContent = "点击了自动还原按钮";
+  statusMessage.textContent = "自动还原将在求解器阶段实现";
 });

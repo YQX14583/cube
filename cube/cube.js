@@ -24,6 +24,9 @@ const MOVE_DEFINITIONS = {
   B: { axis: "z", layer: -1, angle: Math.PI / 2 },
 };
 
+const MOVE_NAMES = Object.keys(MOVE_DEFINITIONS);
+const MOVE_MODIFIERS = ["", "'", "2"];
+
 const AXIS_VECTORS = {
   x: new THREE.Vector3(1, 0, 0),
   y: new THREE.Vector3(0, 1, 0),
@@ -201,6 +204,28 @@ function moveNameForSlice(axis, layer, angle) {
   return null;
 }
 
+function createScrambleMoves(count) {
+  const moves = [];
+  let previousFace = null;
+  let previousAxis = null;
+
+  while (moves.length < count) {
+    const face = MOVE_NAMES[Math.floor(Math.random() * MOVE_NAMES.length)];
+    const axis = MOVE_DEFINITIONS[face].axis;
+
+    if (face === previousFace || axis === previousAxis) continue;
+
+    const modifier =
+      MOVE_MODIFIERS[Math.floor(Math.random() * MOVE_MODIFIERS.length)];
+
+    moves.push(`${face}${modifier}`);
+    previousFace = face;
+    previousAxis = axis;
+  }
+
+  return moves;
+}
+
 export function createCubeViewer(canvas) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0xffffff);
@@ -233,6 +258,7 @@ export function createCubeViewer(canvas) {
 
   let queue = Promise.resolve();
   let busy = false;
+  let scrambling = false;
   let moveHistory = [];
   let drag = null;
   const moveListeners = new Set();
@@ -241,7 +267,7 @@ export function createCubeViewer(canvas) {
     moveListeners.forEach((listener) => listener(move, getSnapshot()));
   }
 
-  function animateSlice(axis, layer, angle, notation) {
+  function animateSlice(axis, layer, angle, notation, duration) {
     return new Promise((resolve) => {
       busy = true;
       controls.enabled = false;
@@ -258,7 +284,7 @@ export function createCubeViewer(canvas) {
       const startedAt = performance.now();
 
       function step(now) {
-        const progress = Math.min((now - startedAt) / TURN_DURATION, 1);
+        const progress = Math.min((now - startedAt) / duration, 1);
         pivot.rotation[axis] = angle * easeInOut(progress);
 
         if (progress < 1) {
@@ -299,8 +325,16 @@ export function createCubeViewer(canvas) {
     });
   }
 
-  function rotateSlice(axis, layer, angle, notation = null) {
-    const task = queue.then(() => animateSlice(axis, layer, angle, notation));
+  function rotateSlice(
+    axis,
+    layer,
+    angle,
+    notation = null,
+    duration = TURN_DURATION,
+  ) {
+    const task = queue.then(() =>
+      animateSlice(axis, layer, angle, notation, duration),
+    );
     queue = task.catch(() => {});
     return task;
   }
@@ -315,9 +349,34 @@ export function createCubeViewer(canvas) {
     );
   }
 
+  async function scramble(count = 25) {
+    if (scrambling) return [];
+
+    scrambling = true;
+    const moves = createScrambleMoves(count);
+
+    try {
+      for (const notation of moves) {
+        const parsed = parseMove(notation);
+        await rotateSlice(
+          parsed.axis,
+          parsed.layer,
+          parsed.angle,
+          parsed.notation,
+          75,
+        );
+      }
+    } finally {
+      scrambling = false;
+    }
+
+    return moves;
+  }
+
   function getSnapshot() {
     return {
       busy,
+      scrambling,
       moveHistory: [...moveHistory],
       cubies: cubies.map((cubie) => ({
         home: cubie.userData.home.toArray(),
@@ -405,7 +464,7 @@ export function createCubeViewer(canvas) {
   }
 
   function handlePointerDown(event) {
-    if (busy || event.button !== 0) return;
+    if (busy || scrambling || event.button !== 0) return;
 
     const sticker = stickerAtPointer(event);
     if (!sticker) return;
@@ -454,7 +513,13 @@ export function createCubeViewer(canvas) {
   window.addEventListener("pointercancel", handlePointerUp, true);
 
   function handleKeyboard(event) {
-    if (event.repeat || event.target instanceof HTMLInputElement) return;
+    if (
+      event.repeat ||
+      scrambling ||
+      event.target instanceof HTMLInputElement
+    ) {
+      return;
+    }
     const key = event.key.toUpperCase();
     const moveName = KEY_TO_MOVE[key];
     if (!moveName) return;
@@ -486,6 +551,7 @@ export function createCubeViewer(canvas) {
 
   return {
     move,
+    scramble,
     getSnapshot,
     onMove(listener) {
       moveListeners.add(listener);
