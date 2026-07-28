@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/prepare-deploy.js",
+    "build": "vite build",
     "preview": "vite preview"
   },
   "dependencies": {

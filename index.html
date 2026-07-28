@@ -28,9 +28,6 @@
           <button id="solveButton" type="button">自动还原</button>
         </div>
 
-        <label for="photoInput">选择魔方照片</label>
-        <input id="photoInput" type="file" accept="image/*" multiple disabled />
-
         <div class="key-guide">
           <h3>键盘转层</h3>
           <p><kbd>Q</kbd> 白色上层（U）</p>
@@ -45,6 +42,39 @@
         <p id="statusMessage">
           可以手动转层、使用键盘转层，或点击“自动打乱”快速随机打乱。
         </p>
+      </section>
+
+      <section class="photo-panel" aria-labelledby="photoTitle">
+        <h2 id="photoTitle">从两张照片导入魔方</h2>
+        <p class="photo-help">
+          让照片中的三个面与辅助框重合；如果没有完全重合，可以拖动七个白色圆点校准。
+        </p>
+
+        <div class="photo-grid">
+          <article class="photo-card">
+            <label for="urfPhotoInput">照片 1：白–红–绿角</label>
+            <small>白色 U 在上，绿色 F 在左下，红色 R 在右下。</small>
+            <input id="urfPhotoInput" type="file" accept="image/*" />
+            <canvas
+              id="urfPhotoCanvas"
+              aria-label="白红绿角照片校准区域"
+            ></canvas>
+          </article>
+
+          <article class="photo-card">
+            <label for="dlbPhotoInput">照片 2：黄–橙–蓝角</label>
+            <small>黄色 D 在上，蓝色 B 在左下，橙色 L 在右下。</small>
+            <input id="dlbPhotoInput" type="file" accept="image/*" />
+            <canvas
+              id="dlbPhotoCanvas"
+              aria-label="黄橙蓝角照片校准区域"
+            ></canvas>
+          </article>
+        </div>
+
+        <button id="recognizeButton" type="button" disabled>
+          识别照片并导入
+        </button>
       </section>
     </main>
 

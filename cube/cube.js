@@ -5,6 +5,7 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 const CUBIE_SPACING = 1.025;
 const TURN_DURATION = 230;
 const SOLVE_TURN_DURATION = 320;
+const IMPORT_TURN_DURATION = 75;
 const DRAG_THRESHOLD = 18;
 
 const STICKER_COLORS = {
@@ -227,6 +228,13 @@ function createScrambleMoves(count) {
   return moves;
 }
 
+function invertMoves(moves) {
+  return [...moves].reverse().map((move) => {
+    if (move.endsWith("2")) return move;
+    return move.endsWith("'") ? move[0] : `${move}'`;
+  });
+}
+
 export function createCubeViewer(canvas) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0xffffff);
@@ -261,6 +269,7 @@ export function createCubeViewer(canvas) {
   let busy = false;
   let scrambling = false;
   let solving = false;
+  let importing = false;
   let moveHistory = [];
   let drag = null;
   const moveListeners = new Set();
@@ -390,7 +399,7 @@ export function createCubeViewer(canvas) {
   }
 
   async function scramble(count = 25) {
-    if (scrambling || solving) return [];
+    if (scrambling || solving || importing) return [];
 
     scrambling = true;
     const moves = createScrambleMoves(count);
@@ -413,19 +422,27 @@ export function createCubeViewer(canvas) {
     return moves;
   }
 
-  async function requestSolution(moves) {
+  async function requestSolver(message) {
     await solverReady;
 
     return new Promise((resolve, reject) => {
       const id = nextSolverRequestId;
       nextSolverRequestId += 1;
       solverRequests.set(id, { resolve, reject });
-      solverWorker.postMessage({ type: "solve", id, moves });
+      solverWorker.postMessage({ ...message, id });
     });
   }
 
+  function requestSolution(moves) {
+    return requestSolver({ type: "solve", moves });
+  }
+
+  function requestFaceletSolution(facelets) {
+    return requestSolver({ type: "solve-facelets", facelets });
+  }
+
   async function solve() {
-    if (solving || scrambling) return [];
+    if (solving || scrambling || importing) return [];
 
     solving = true;
 
@@ -451,11 +468,58 @@ export function createCubeViewer(canvas) {
     }
   }
 
+  async function importFacelets(facelets) {
+    if (solving || scrambling || importing) {
+      throw new Error("魔方正在转动，请稍后再导入照片");
+    }
+
+    importing = true;
+
+    try {
+      await queue;
+      const [currentSolution, targetSolution] = await Promise.all([
+        requestSolution([...moveHistory]),
+        requestFaceletSolution(facelets),
+      ]);
+
+      for (const notation of currentSolution) {
+        const parsed = parseMove(notation);
+        await rotateSlice(
+          parsed.axis,
+          parsed.layer,
+          parsed.angle,
+          parsed.notation,
+          IMPORT_TURN_DURATION,
+        );
+      }
+
+      // currentSolution 已经把魔方恢复到初始状态，此时可以安全清空旧记录。
+      moveHistory = [];
+      const targetMoves = invertMoves(targetSolution);
+
+      for (const notation of targetMoves) {
+        const parsed = parseMove(notation);
+        await rotateSlice(
+          parsed.axis,
+          parsed.layer,
+          parsed.angle,
+          parsed.notation,
+          IMPORT_TURN_DURATION,
+        );
+      }
+
+      return targetMoves;
+    } finally {
+      importing = false;
+    }
+  }
+
   function getSnapshot() {
     return {
       busy,
       scrambling,
       solving,
+      importing,
       moveHistory: [...moveHistory],
       cubies: cubies.map((cubie) => ({
         home: cubie.userData.home.toArray(),
@@ -543,7 +607,9 @@ export function createCubeViewer(canvas) {
   }
 
   function handlePointerDown(event) {
-    if (busy || scrambling || solving || event.button !== 0) return;
+    if (busy || scrambling || solving || importing || event.button !== 0) {
+      return;
+    }
 
     const sticker = stickerAtPointer(event);
     if (!sticker) return;
@@ -596,6 +662,7 @@ export function createCubeViewer(canvas) {
       event.repeat ||
       scrambling ||
       solving ||
+      importing ||
       event.target instanceof HTMLInputElement
     ) {
       return;
@@ -633,6 +700,7 @@ export function createCubeViewer(canvas) {
     move,
     scramble,
     solve,
+    importFacelets,
     getSnapshot,
     onMove(listener) {
       moveListeners.add(listener);
