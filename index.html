@@ -26,6 +26,7 @@
         <div class="button-row">
           <button id="scrambleButton" type="button">自动打乱</button>
           <button id="solveButton" type="button">自动还原</button>
+          <button id="photoDialogButton" type="button">上传图片</button>
         </div>
 
         <div class="key-guide">
@@ -44,15 +45,26 @@
         </p>
       </section>
 
-      <section class="photo-panel" aria-labelledby="photoTitle">
-        <h2 id="photoTitle">从两张照片导入魔方</h2>
+    </main>
+
+    <dialog id="photoDialog" class="photo-dialog">
+      <div class="dialog-heading">
+        <div>
+          <h2 id="photoTitle">从两张照片导入魔方</h2>
+          <p>按照下面的两个步骤拍摄、选择并校准照片。</p>
+        </div>
+        <button id="closePhotoDialogButton" type="button">关闭</button>
+      </div>
+
+      <section aria-labelledby="photoTitle">
         <p class="photo-help">
-          让照片中的三个面与辅助框重合；如果没有完全重合，可以拖动七个白色圆点校准。
+          两张照片必须来自同一个魔方状态，中途只能转动整个魔方，不能转动某一层。
+          选择后让照片中的三个面与辅助框重合；如果没有完全重合，可以拖动七个白色圆点校准。
         </p>
 
         <div class="photo-grid">
           <article class="photo-card">
-            <label for="urfPhotoInput">照片 1：白–红–绿角</label>
+            <label for="urfPhotoInput">步骤 1：白–红–绿角</label>
             <small>白色 U 在上，绿色 F 在左下，红色 R 在右下。</small>
             <input id="urfPhotoInput" type="file" accept="image/*" />
             <canvas
@@ -62,7 +74,7 @@
           </article>
 
           <article class="photo-card">
-            <label for="dlbPhotoInput">照片 2：黄–橙–蓝角</label>
+            <label for="dlbPhotoInput">步骤 2：黄–橙–蓝角</label>
             <small>黄色 D 在上，蓝色 B 在左下，橙色 L 在右下。</small>
             <input id="dlbPhotoInput" type="file" accept="image/*" />
             <canvas
@@ -75,8 +87,11 @@
         <button id="recognizeButton" type="button" disabled>
           识别照片并导入
         </button>
+        <p id="photoStatusMessage" aria-live="polite">
+          请先选择两张照片。
+        </p>
       </section>
-    </main>
+    </dialog>
 
     <script type="module" src="/main.js"></script>
   </body>
