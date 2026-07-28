@@ -11,6 +11,11 @@
   --line: #e5e5e2;
   --soft: #f2f2f0;
   --dark: #171717;
+  --panel: #18191b;
+  --panel-raised: #222326;
+  --panel-line: #303135;
+  --panel-text: #f5f5f3;
+  --panel-muted: #8f9198;
 }
 
 * {
@@ -45,6 +50,19 @@ body {
   letter-spacing: -0.03em;
 }
 
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-mark {
+  width: 17px;
+  height: 17px;
+  border: 4px solid var(--dark);
+  border-radius: 5px;
+}
+
 .site-header p {
   margin: 0;
   color: var(--muted);
@@ -67,14 +85,14 @@ body {
 .controls {
   min-width: 0;
   min-height: 672px;
-  border: 1px solid var(--line);
   border-radius: 20px;
-  background: var(--surface);
 }
 
 .cube-area {
   display: grid;
   place-items: center;
+  border: 1px solid var(--line);
+  background: var(--surface);
   overflow: hidden;
 }
 
@@ -91,31 +109,60 @@ body {
 }
 
 .controls {
-  padding: 30px;
+  padding: 28px;
   display: flex;
   flex-direction: column;
+  background: var(--panel);
+  color: var(--panel-text);
+}
+
+.panel-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
 }
 
 .eyebrow {
-  margin: 0 0 10px;
-  color: #949494;
-  font-size: 11px;
+  margin: 0 0 8px;
+  color: var(--panel-muted);
+  font-size: 10px;
   font-weight: 650;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.16em;
 }
 
 .controls h2 {
   margin: 0;
-  font-size: 25px;
+  font-size: 24px;
   font-weight: 620;
   letter-spacing: -0.035em;
 }
 
+.ready-state {
+  padding: 7px 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--panel-line);
+  border-radius: 7px;
+  color: #b7b9be;
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+}
+
+.ready-state > span {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #61c585;
+}
+
 .button-row {
-  margin-top: 28px;
+  margin-top: 30px;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  grid-template-columns: 1fr;
+  gap: 8px;
 }
 
 button,
@@ -135,35 +182,52 @@ input::file-selector-button {
 }
 
 .button-primary {
-  border-color: var(--dark);
-  background: var(--dark);
-  color: #ffffff;
+  border-color: #f2f2ef;
+  background: #f2f2ef;
+  color: #171719;
 }
 
 .button-primary:hover {
-  border-color: #333333;
-  background: #333333;
+  border-color: #ffffff;
+  background: #ffffff;
 }
 
 .button-secondary {
-  border-color: var(--line);
-  background: var(--surface);
-  color: var(--text);
+  border-color: var(--panel-line);
+  background: var(--panel-raised);
+  color: var(--panel-text);
 }
 
 .button-secondary:hover {
-  border-color: #d3d3cf;
-  background: var(--soft);
+  border-color: #47494f;
+  background: #292a2e;
 }
 
-.upload-button {
-  grid-column: 1 / -1;
+.button-row button {
+  min-height: 58px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+}
+
+.button-row button > span {
+  font-size: 13px;
+  font-weight: 620;
+}
+
+.button-row button > small {
+  color: inherit;
+  font-size: 10px;
+  font-weight: 500;
+  opacity: 0.52;
 }
 
 button:focus-visible,
 input:focus-visible,
 .photo-card canvas:focus-visible {
-  outline: 2px solid #171717;
+  outline: 2px solid #8b8d92;
   outline-offset: 2px;
 }
 
@@ -174,80 +238,138 @@ input:disabled {
 }
 
 .key-guide {
-  margin-top: 32px;
-  padding-top: 26px;
-  border-top: 1px solid var(--line);
+  margin-top: 30px;
+  padding-top: 24px;
+  border-top: 1px solid var(--panel-line);
+}
+
+.section-heading {
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .key-guide h3 {
-  margin: 0 0 16px;
-  font-size: 13px;
+  margin: 0;
+  font-size: 12px;
   font-weight: 620;
+}
+
+.section-heading > span {
+  color: var(--panel-muted);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
 }
 
 .key-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 9px 14px;
+  grid-template-columns: 1fr;
 }
 
 .key-grid p {
   margin: 0;
   display: flex;
   align-items: center;
-  color: #505050;
+  justify-content: space-between;
+  min-height: 40px;
+  border-bottom: 1px solid #292a2d;
+  color: #c7c8cc;
   font-size: 12px;
-  white-space: nowrap;
+}
+
+.key-grid p > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.key-grid i {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+}
+
+.face-white {
+  background: #f4f3ec;
+}
+
+.face-yellow {
+  background: #f0cf35;
+}
+
+.face-orange {
+  background: #ee852d;
+}
+
+.face-red {
+  background: #d94a43;
+}
+
+.face-green {
+  background: #42a86b;
+}
+
+.face-blue {
+  background: #3c78cf;
 }
 
 .key-guide kbd {
-  min-width: 26px;
-  margin-right: 7px;
-  padding: 4px 6px;
-  border: 1px solid #ddddda;
-  border-radius: 7px;
-  background: var(--soft);
-  color: var(--text);
+  min-width: 24px;
+  padding: 4px 5px;
+  border: 1px solid #3a3b40;
+  border-radius: 5px;
+  background: #25262a;
+  color: #d9dade;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 650;
   line-height: 1;
   text-align: center;
 }
 
-.key-guide small {
-  display: block;
-  margin-top: 16px;
-  color: var(--muted);
-  font-size: 11px;
-  line-height: 1.6;
-}
-
 .status-box {
   margin-top: auto;
-  padding: 14px 15px;
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: #fafaf8;
+  padding-top: 22px;
+  border-top: 1px solid var(--panel-line);
 }
 
-.status-dot {
-  width: 7px;
-  height: 7px;
-  margin-top: 6px;
-  flex: 0 0 auto;
-  border-radius: 50%;
-  background: #3f9b65;
+.status-label {
+  margin: 0 0 9px;
+  color: var(--panel-muted);
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: 0.14em;
 }
 
 #statusMessage {
   margin: 0;
-  color: #616161;
-  font-size: 12px;
-  line-height: 1.55;
+  color: #b4b5ba;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.photo-dialog .button-primary {
+  border-color: var(--dark);
+  background: var(--dark);
+  color: #ffffff;
+}
+
+.photo-dialog .button-primary:hover {
+  border-color: #333333;
+  background: #333333;
+}
+
+.photo-dialog .button-secondary {
+  border-color: var(--line);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.photo-dialog .button-secondary:hover {
+  border-color: #d3d3cf;
+  background: var(--soft);
 }
 
 .photo-dialog {

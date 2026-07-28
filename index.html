@@ -12,8 +12,11 @@
   </head>
   <body>
     <header class="site-header">
-      <h1>Cube Lab</h1>
-      <p>Interactive 3×3</p>
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <h1>Cube Lab</h1>
+      </div>
+      <p>3×3 Simulator</p>
     </header>
 
     <main class="workspace">
@@ -22,40 +25,53 @@
       </section>
 
       <section class="controls" aria-labelledby="controlsTitle">
-        <p class="eyebrow">PLAYGROUND</p>
-        <h2 id="controlsTitle">魔方控制</h2>
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">CONTROL CENTER</p>
+            <h2 id="controlsTitle">魔方控制</h2>
+          </div>
+          <span class="ready-state">
+            <span aria-hidden="true"></span>
+            READY
+          </span>
+        </div>
 
         <div class="button-row">
           <button id="scrambleButton" class="button-primary" type="button">
-            自动打乱
+            <span>自动打乱</span>
+            <small>生成随机状态</small>
           </button>
           <button id="solveButton" class="button-secondary" type="button">
-            自动还原
+            <span>自动还原</span>
+            <small>计算标准解法</small>
           </button>
           <button
             id="photoDialogButton"
             class="button-secondary upload-button"
             type="button"
           >
-            从图片导入
+            <span>从图片导入</span>
+            <small>识别真实魔方</small>
           </button>
         </div>
 
         <div class="key-guide">
-          <h3>快捷键</h3>
-          <div class="key-grid">
-            <p><kbd>Q</kbd> 白色上层</p>
-            <p><kbd>W</kbd> 黄色下层</p>
-            <p><kbd>E</kbd> 橙色左层</p>
-            <p><kbd>A</kbd> 红色右层</p>
-            <p><kbd>S</kbd> 绿色前层</p>
-            <p><kbd>D</kbd> 蓝色后层</p>
+          <div class="section-heading">
+            <h3>快捷转层</h3>
+            <span>SHIFT 反转</span>
           </div>
-          <small>按住 Shift 再按对应字母，可以反方向转动。</small>
+          <div class="key-grid">
+            <p><span><i class="face-white"></i>白色上层</span><kbd>Q</kbd></p>
+            <p><span><i class="face-yellow"></i>黄色下层</span><kbd>W</kbd></p>
+            <p><span><i class="face-orange"></i>橙色左层</span><kbd>E</kbd></p>
+            <p><span><i class="face-red"></i>红色右层</span><kbd>A</kbd></p>
+            <p><span><i class="face-green"></i>绿色前层</span><kbd>S</kbd></p>
+            <p><span><i class="face-blue"></i>蓝色后层</span><kbd>D</kbd></p>
+          </div>
         </div>
 
         <div class="status-box">
-          <span class="status-dot" aria-hidden="true"></span>
+          <p class="status-label">CURRENT STATUS</p>
           <p id="statusMessage">
             可以手动转层、使用键盘转层，或点击“自动打乱”快速随机打乱。
           </p>
