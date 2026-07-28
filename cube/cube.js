@@ -101,8 +101,8 @@ export function createCubeViewer(canvas) {
   const controls = new TrackballControls(camera, canvas);
   controls.noPan = true;
   controls.noZoom = true;
-  controls.dynamicDampingFactor = 0.12;
-  controls.rotateSpeed = 3;
+  controls.dynamicDampingFactor = 0.2;
+  controls.rotateSpeed = 2;
 
   function resize() {
     const width = canvas.clientWidth;
