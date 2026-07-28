@@ -97,9 +97,14 @@ label {
   line-height: 1.5;
 }
 
+.dialog-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 #photoStatusMessage {
-  display: inline;
-  margin-left: 12px;
+  margin: 0 0 0 2px;
   color: #666;
 }
 
@@ -249,6 +254,11 @@ label {
 
   #photoStatusMessage {
     display: block;
-    margin: 12px 0 0;
+    width: 100%;
+    margin: 2px 0 0;
+  }
+
+  .dialog-actions {
+    flex-wrap: wrap;
   }
 }

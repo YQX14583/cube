@@ -84,12 +84,15 @@
           </article>
         </div>
 
-        <button id="recognizeButton" type="button" disabled>
-          识别照片并导入
-        </button>
-        <p id="photoStatusMessage" aria-live="polite">
-          请先选择两张照片。
-        </p>
+        <div class="dialog-actions">
+          <button id="recognizeButton" type="button" disabled>
+            识别照片并导入
+          </button>
+          <button id="resetPhotoButton" type="button">清空照片</button>
+          <p id="photoStatusMessage" aria-live="polite">
+            请先选择两张照片。
+          </p>
+        </div>
       </section>
     </dialog>
 

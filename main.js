@@ -18,6 +18,7 @@ const closePhotoDialogButton = document.querySelector(
   "#closePhotoDialogButton",
 );
 const recognizeButton = document.querySelector("#recognizeButton");
+const resetPhotoButton = document.querySelector("#resetPhotoButton");
 const urfPhotoInput = document.querySelector("#urfPhotoInput");
 const dlbPhotoInput = document.querySelector("#dlbPhotoInput");
 const statusMessage = document.querySelector("#statusMessage");
@@ -33,6 +34,7 @@ const dlbScanner = createPhotoScanner(
 
 let stepCount = 0;
 let automaticAction = false;
+let photoImporting = false;
 
 cubeViewer.onMove(function (move) {
   if (automaticAction) return;
@@ -47,12 +49,37 @@ function updateRecognizeButton() {
     !urfScanner.hasImage() || !dlbScanner.hasImage();
 }
 
+function resetPhotoUpload() {
+  urfPhotoInput.value = "";
+  dlbPhotoInput.value = "";
+  urfScanner.reset();
+  dlbScanner.reset();
+  photoStatusMessage.textContent = "请先选择两张照片。";
+  updateRecognizeButton();
+}
+
 photoDialogButton.addEventListener("click", function () {
+  resetPhotoUpload();
   photoDialog.showModal();
 });
 
 closePhotoDialogButton.addEventListener("click", function () {
+  if (photoImporting) return;
+  resetPhotoUpload();
   photoDialog.close();
+});
+
+resetPhotoButton.addEventListener("click", function () {
+  if (photoImporting) return;
+  resetPhotoUpload();
+});
+
+photoDialog.addEventListener("cancel", function (event) {
+  if (photoImporting) {
+    event.preventDefault();
+    return;
+  }
+  resetPhotoUpload();
 });
 
 async function loadPhoto(input, scanner) {
@@ -62,6 +89,7 @@ async function loadPhoto(input, scanner) {
   try {
     photoStatusMessage.textContent = `正在读取 ${file.name}…`;
     await scanner.load(file);
+    input.value = "";
     photoStatusMessage.textContent =
       "照片已载入，请拖动白点让辅助框对齐色块";
   } catch {
@@ -103,10 +131,13 @@ scrambleButton.addEventListener("click", async function () {
 recognizeButton.addEventListener("click", async function () {
   stepCount = 0;
   automaticAction = true;
+  photoImporting = true;
   scrambleButton.disabled = true;
   solveButton.disabled = true;
   photoDialogButton.disabled = true;
   recognizeButton.disabled = true;
+  resetPhotoButton.disabled = true;
+  closePhotoDialogButton.disabled = true;
   urfPhotoInput.disabled = true;
   dlbPhotoInput.disabled = true;
   photoStatusMessage.textContent = "正在识别 54 个色块并检查魔方状态…";
@@ -123,14 +154,21 @@ recognizeButton.addEventListener("click", async function () {
       error instanceof Error ? error.message : "照片识别失败，请重新校准";
   } finally {
     automaticAction = false;
+    photoImporting = false;
     scrambleButton.disabled = false;
     solveButton.disabled = false;
     photoDialogButton.disabled = false;
+    resetPhotoButton.disabled = false;
+    closePhotoDialogButton.disabled = false;
     urfPhotoInput.disabled = false;
     dlbPhotoInput.disabled = false;
-    updateRecognizeButton();
 
-    if (imported) photoDialog.close();
+    if (imported) {
+      resetPhotoUpload();
+      photoDialog.close();
+    } else {
+      updateRecognizeButton();
+    }
   }
 });
 

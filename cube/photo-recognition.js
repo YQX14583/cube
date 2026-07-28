@@ -438,7 +438,9 @@ export function createPhotoScanner(canvas, view) {
 
   return {
     async load(file) {
-      image = await createImageBitmap(file);
+      const nextImage = await createImageBitmap(file);
+      image?.close();
+      image = nextImage;
       drawImageContain(imageContext, image);
       recognized = null;
       redraw();
@@ -474,6 +476,18 @@ export function createPhotoScanner(canvas, view) {
     },
     hasImage() {
       return image !== null;
+    },
+    reset() {
+      image?.close();
+      image = null;
+      activePoint = -1;
+      recognized = null;
+      points.forEach((point, index) => {
+        point.x = INITIAL_POINTS[index][0];
+        point.y = INITIAL_POINTS[index][1];
+      });
+      imageContext.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+      redraw();
     },
   };
 }
