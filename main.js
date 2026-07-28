@@ -10,12 +10,20 @@ const scrambleButton = document.querySelector("#scrambleButton");
 const solveButton = document.querySelector("#solveButton");
 const statusMessage = document.querySelector("#statusMessage");
 
-cubeViewer.onMove(function (move, snapshot) {
+let stepCount = 0;
+let automaticAction = false;
+
+cubeViewer.onMove(function (move) {
+  if (automaticAction) return;
+
+  stepCount += 1;
   statusMessage.textContent =
-    `完成步骤 ${move}，当前共操作 ${snapshot.moveHistory.length} 步`;
+    `完成步骤 ${move}，当前共操作 ${stepCount} 步`;
 });
 
 scrambleButton.addEventListener("click", async function () {
+  stepCount = 0;
+  automaticAction = true;
   scrambleButton.disabled = true;
   solveButton.disabled = true;
   statusMessage.textContent = "正在快速打乱…";
@@ -24,12 +32,15 @@ scrambleButton.addEventListener("click", async function () {
     const moves = await cubeViewer.scramble();
     statusMessage.textContent = `打乱完成：${moves.join(" ")}`;
   } finally {
+    automaticAction = false;
     scrambleButton.disabled = false;
     solveButton.disabled = false;
   }
 });
 
 solveButton.addEventListener("click", async function () {
+  stepCount = 0;
+  automaticAction = true;
   scrambleButton.disabled = true;
   solveButton.disabled = true;
   statusMessage.textContent = "正在根据当前局面计算标准解法…";
@@ -44,6 +55,7 @@ solveButton.addEventListener("click", async function () {
     statusMessage.textContent =
       error instanceof Error ? error.message : "自动还原失败，请再试一次";
   } finally {
+    automaticAction = false;
     scrambleButton.disabled = false;
     solveButton.disabled = false;
   }
