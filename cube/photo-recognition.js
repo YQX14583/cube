@@ -63,8 +63,8 @@ function projectPoint(quad, u, v) {
   };
 }
 
-function drawImageCover(context, image) {
-  const scale = Math.max(
+function drawImageContain(context, image) {
+  const scale = Math.min(
     CANVAS_WIDTH / image.width,
     CANVAS_HEIGHT / image.height,
   );
@@ -74,6 +74,8 @@ function drawImageCover(context, image) {
   const y = (CANVAS_HEIGHT - height) / 2;
 
   context.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+  context.fillStyle = "#222222";
+  context.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
   context.drawImage(image, x, y, width, height);
 }
 
@@ -437,7 +439,7 @@ export function createPhotoScanner(canvas, view) {
   return {
     async load(file) {
       image = await createImageBitmap(file);
-      drawImageCover(imageContext, image);
+      drawImageContain(imageContext, image);
       recognized = null;
       redraw();
     },
