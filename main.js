@@ -29,6 +29,22 @@ scrambleButton.addEventListener("click", async function () {
   }
 });
 
-solveButton.addEventListener("click", function () {
-  statusMessage.textContent = "自动还原将在求解器阶段实现";
+solveButton.addEventListener("click", async function () {
+  scrambleButton.disabled = true;
+  solveButton.disabled = true;
+  statusMessage.textContent = "正在根据当前局面计算标准解法…";
+
+  try {
+    const solution = await cubeViewer.solve();
+    statusMessage.textContent =
+      solution.length === 0
+        ? "魔方已经是还原状态"
+        : `自动还原完成：${solution.join(" ")}`;
+  } catch (error) {
+    statusMessage.textContent =
+      error instanceof Error ? error.message : "自动还原失败，请再试一次";
+  } finally {
+    scrambleButton.disabled = false;
+    solveButton.disabled = false;
+  }
 });

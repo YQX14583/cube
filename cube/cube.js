@@ -4,6 +4,7 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 
 const CUBIE_SPACING = 1.025;
 const TURN_DURATION = 230;
+const SOLVE_TURN_DURATION = 320;
 const DRAG_THRESHOLD = 18;
 
 const STICKER_COLORS = {
@@ -259,9 +260,48 @@ export function createCubeViewer(canvas) {
   let queue = Promise.resolve();
   let busy = false;
   let scrambling = false;
+  let solving = false;
   let moveHistory = [];
   let drag = null;
   const moveListeners = new Set();
+  const solverWorker = new Worker(
+    new URL("./solver.worker.js", import.meta.url),
+    { type: "module" },
+  );
+  const solverRequests = new Map();
+  let nextSolverRequestId = 1;
+  let resolveSolverReady;
+  let rejectSolverReady;
+  const solverReady = new Promise((resolve, reject) => {
+    resolveSolverReady = resolve;
+    rejectSolverReady = reject;
+  });
+
+  solverWorker.addEventListener("message", (event) => {
+    const message = event.data;
+
+    if (message?.type === "ready") {
+      resolveSolverReady();
+      return;
+    }
+
+    const request = solverRequests.get(message?.id);
+    if (!request) return;
+
+    solverRequests.delete(message.id);
+    if (message.type === "result") {
+      request.resolve(message.solution);
+    } else {
+      request.reject(new Error(message.message ?? "自动还原失败"));
+    }
+  });
+
+  solverWorker.addEventListener("error", () => {
+    const error = new Error("求解器后台线程启动失败");
+    rejectSolverReady(error);
+    solverRequests.forEach((request) => request.reject(error));
+    solverRequests.clear();
+  });
 
   function notifyMove(move) {
     moveListeners.forEach((listener) => listener(move, getSnapshot()));
@@ -350,7 +390,7 @@ export function createCubeViewer(canvas) {
   }
 
   async function scramble(count = 25) {
-    if (scrambling) return [];
+    if (scrambling || solving) return [];
 
     scrambling = true;
     const moves = createScrambleMoves(count);
@@ -363,7 +403,7 @@ export function createCubeViewer(canvas) {
           parsed.layer,
           parsed.angle,
           parsed.notation,
-          75,
+          100,
         );
       }
     } finally {
@@ -373,10 +413,49 @@ export function createCubeViewer(canvas) {
     return moves;
   }
 
+  async function requestSolution(moves) {
+    await solverReady;
+
+    return new Promise((resolve, reject) => {
+      const id = nextSolverRequestId;
+      nextSolverRequestId += 1;
+      solverRequests.set(id, { resolve, reject });
+      solverWorker.postMessage({ type: "solve", id, moves });
+    });
+  }
+
+  async function solve() {
+    if (solving || scrambling) return [];
+
+    solving = true;
+
+    try {
+      // 等待已经开始的那一步完成，确保送给求解器的是准确的当前局面。
+      await queue;
+      const solution = await requestSolution([...moveHistory]);
+
+      for (const notation of solution) {
+        const parsed = parseMove(notation);
+        await rotateSlice(
+          parsed.axis,
+          parsed.layer,
+          parsed.angle,
+          parsed.notation,
+          SOLVE_TURN_DURATION,
+        );
+      }
+
+      return solution;
+    } finally {
+      solving = false;
+    }
+  }
+
   function getSnapshot() {
     return {
       busy,
       scrambling,
+      solving,
       moveHistory: [...moveHistory],
       cubies: cubies.map((cubie) => ({
         home: cubie.userData.home.toArray(),
@@ -464,7 +543,7 @@ export function createCubeViewer(canvas) {
   }
 
   function handlePointerDown(event) {
-    if (busy || scrambling || event.button !== 0) return;
+    if (busy || scrambling || solving || event.button !== 0) return;
 
     const sticker = stickerAtPointer(event);
     if (!sticker) return;
@@ -516,6 +595,7 @@ export function createCubeViewer(canvas) {
     if (
       event.repeat ||
       scrambling ||
+      solving ||
       event.target instanceof HTMLInputElement
     ) {
       return;
@@ -552,6 +632,7 @@ export function createCubeViewer(canvas) {
   return {
     move,
     scramble,
+    solve,
     getSnapshot,
     onMove(listener) {
       moveListeners.add(listener);
