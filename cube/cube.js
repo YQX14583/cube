@@ -2,6 +2,10 @@ import * as THREE from "three";
 import { TrackballControls } from "three/examples/jsm/controls/TrackballControls.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 
+const CUBIE_SPACING = 1.025;
+const TURN_DURATION = 230;
+const DRAG_THRESHOLD = 18;
+
 const STICKER_COLORS = {
   top: 0xf4f1df,
   right: 0xd9343d,
@@ -11,7 +15,37 @@ const STICKER_COLORS = {
   back: 0x276bd8,
 };
 
-function addSticker(cubie, color, position, rotation) {
+const MOVE_DEFINITIONS = {
+  U: { axis: "y", layer: 1, angle: -Math.PI / 2 },
+  D: { axis: "y", layer: -1, angle: Math.PI / 2 },
+  L: { axis: "x", layer: -1, angle: Math.PI / 2 },
+  R: { axis: "x", layer: 1, angle: -Math.PI / 2 },
+  F: { axis: "z", layer: 1, angle: -Math.PI / 2 },
+  B: { axis: "z", layer: -1, angle: Math.PI / 2 },
+};
+
+const AXIS_VECTORS = {
+  x: new THREE.Vector3(1, 0, 0),
+  y: new THREE.Vector3(0, 1, 0),
+  z: new THREE.Vector3(0, 0, 1),
+};
+
+function easeInOut(value) {
+  return value < 0.5
+    ? 4 * value * value * value
+    : 1 - Math.pow(-2 * value + 2, 3) / 2;
+}
+
+function roundVector(vector) {
+  vector.set(
+    Math.round(vector.x),
+    Math.round(vector.y),
+    Math.round(vector.z),
+  );
+  return vector;
+}
+
+function addSticker(cubie, stickerMeshes, color, normal, position, rotation) {
   const geometry = new RoundedBoxGeometry(0.76, 0.76, 0.018, 3, 0.06);
   const material = new THREE.MeshStandardMaterial({
     color,
@@ -21,10 +55,13 @@ function addSticker(cubie, color, position, rotation) {
 
   sticker.position.set(...position);
   sticker.rotation.set(...rotation);
+  sticker.userData.cubie = cubie;
+  sticker.userData.normal = new THREE.Vector3(...normal);
   cubie.add(sticker);
+  stickerMeshes.push(sticker);
 }
 
-function createCubie(x, y, z) {
+function createCubie(x, y, z, stickerMeshes) {
   const cubie = new THREE.Group();
   const bodyGeometry = new RoundedBoxGeometry(0.96, 0.96, 0.96, 4, 0.1);
   const bodyMaterial = new THREE.MeshStandardMaterial({
@@ -34,39 +71,89 @@ function createCubie(x, y, z) {
   });
   const body = new THREE.Mesh(bodyGeometry, bodyMaterial);
 
+  cubie.userData.home = new THREE.Vector3(x, y, z);
+  cubie.userData.grid = new THREE.Vector3(x, y, z);
   cubie.add(body);
 
   if (y === 1) {
-    addSticker(cubie, STICKER_COLORS.top, [0, 0.505, 0], [-Math.PI / 2, 0, 0]);
+    addSticker(
+      cubie,
+      stickerMeshes,
+      STICKER_COLORS.top,
+      [0, 1, 0],
+      [0, 0.505, 0],
+      [-Math.PI / 2, 0, 0],
+    );
   }
   if (y === -1) {
-    addSticker(cubie, STICKER_COLORS.bottom, [0, -0.505, 0], [Math.PI / 2, 0, 0]);
+    addSticker(
+      cubie,
+      stickerMeshes,
+      STICKER_COLORS.bottom,
+      [0, -1, 0],
+      [0, -0.505, 0],
+      [Math.PI / 2, 0, 0],
+    );
   }
   if (x === 1) {
-    addSticker(cubie, STICKER_COLORS.right, [0.505, 0, 0], [0, Math.PI / 2, 0]);
+    addSticker(
+      cubie,
+      stickerMeshes,
+      STICKER_COLORS.right,
+      [1, 0, 0],
+      [0.505, 0, 0],
+      [0, Math.PI / 2, 0],
+    );
   }
   if (x === -1) {
-    addSticker(cubie, STICKER_COLORS.left, [-0.505, 0, 0], [0, -Math.PI / 2, 0]);
+    addSticker(
+      cubie,
+      stickerMeshes,
+      STICKER_COLORS.left,
+      [-1, 0, 0],
+      [-0.505, 0, 0],
+      [0, -Math.PI / 2, 0],
+    );
   }
   if (z === 1) {
-    addSticker(cubie, STICKER_COLORS.front, [0, 0, 0.505], [0, 0, 0]);
+    addSticker(
+      cubie,
+      stickerMeshes,
+      STICKER_COLORS.front,
+      [0, 0, 1],
+      [0, 0, 0.505],
+      [0, 0, 0],
+    );
   }
   if (z === -1) {
-    addSticker(cubie, STICKER_COLORS.back, [0, 0, -0.505], [0, Math.PI, 0]);
+    addSticker(
+      cubie,
+      stickerMeshes,
+      STICKER_COLORS.back,
+      [0, 0, -1],
+      [0, 0, -0.505],
+      [0, Math.PI, 0],
+    );
   }
 
-  cubie.position.set(x * 1.025, y * 1.025, z * 1.025);
+  cubie.position.set(
+    x * CUBIE_SPACING,
+    y * CUBIE_SPACING,
+    z * CUBIE_SPACING,
+  );
   return cubie;
 }
 
-function createCube() {
+function createCube(stickerMeshes, cubies) {
   const cube = new THREE.Group();
 
   for (let x = -1; x <= 1; x += 1) {
     for (let y = -1; y <= 1; y += 1) {
       for (let z = -1; z <= 1; z += 1) {
         if (x !== 0 || y !== 0 || z !== 0) {
-          cube.add(createCubie(x, y, z));
+          const cubie = createCubie(x, y, z, stickerMeshes);
+          cubies.push(cubie);
+          cube.add(cubie);
         }
       }
     }
@@ -74,6 +161,35 @@ function createCube() {
 
   cube.rotation.set(0.12, -0.22, 0.03);
   return cube;
+}
+
+function parseMove(move) {
+  const base = move[0]?.toUpperCase();
+  const definition = MOVE_DEFINITIONS[base];
+
+  if (!definition) {
+    throw new Error(`不支持的魔方步骤：${move}`);
+  }
+
+  let multiplier = 1;
+  if (move.endsWith("'")) multiplier = -1;
+  if (move.endsWith("2")) multiplier = 2;
+
+  return {
+    ...definition,
+    angle: definition.angle * multiplier,
+    notation: `${base}${move.endsWith("'") ? "'" : move.endsWith("2") ? "2" : ""}`,
+  };
+}
+
+function moveNameForSlice(axis, layer, angle) {
+  for (const [name, definition] of Object.entries(MOVE_DEFINITIONS)) {
+    if (definition.axis === axis && definition.layer === layer) {
+      const sameDirection = Math.sign(definition.angle) === Math.sign(angle);
+      return sameDirection ? name : `${name}'`;
+    }
+  }
+  return null;
 }
 
 export function createCubeViewer(canvas) {
@@ -95,7 +211,9 @@ export function createCubeViewer(canvas) {
   mainLight.position.set(4, 7, 5);
   scene.add(mainLight);
 
-  const cube = createCube();
+  const stickerMeshes = [];
+  const cubies = [];
+  const cube = createCube(stickerMeshes, cubies);
   scene.add(cube);
 
   const controls = new TrackballControls(camera, canvas);
@@ -103,6 +221,239 @@ export function createCubeViewer(canvas) {
   controls.noZoom = true;
   controls.dynamicDampingFactor = 0.2;
   controls.rotateSpeed = 2;
+
+  let queue = Promise.resolve();
+  let busy = false;
+  let moveHistory = [];
+  let drag = null;
+  const moveListeners = new Set();
+
+  function notifyMove(move) {
+    moveListeners.forEach((listener) => listener(move, getSnapshot()));
+  }
+
+  function animateSlice(axis, layer, angle, notation) {
+    return new Promise((resolve) => {
+      busy = true;
+      controls.enabled = false;
+
+      const pivot = new THREE.Group();
+      cube.add(pivot);
+
+      const selectedCubies = cubies.filter(
+        (cubie) => Math.round(cubie.userData.grid[axis]) === layer,
+      );
+
+      selectedCubies.forEach((cubie) => pivot.attach(cubie));
+
+      const startedAt = performance.now();
+
+      function step(now) {
+        const progress = Math.min((now - startedAt) / TURN_DURATION, 1);
+        pivot.rotation[axis] = angle * easeInOut(progress);
+
+        if (progress < 1) {
+          requestAnimationFrame(step);
+          return;
+        }
+
+        pivot.rotation[axis] = angle;
+        pivot.updateMatrixWorld(true);
+
+        const rotation = new THREE.Matrix4().makeRotationAxis(
+          AXIS_VECTORS[axis],
+          angle,
+        );
+
+        selectedCubies.forEach((cubie) => {
+          cubie.userData.grid.applyMatrix4(rotation);
+          roundVector(cubie.userData.grid);
+
+          cube.attach(cubie);
+          cubie.position.copy(cubie.userData.grid).multiplyScalar(CUBIE_SPACING);
+          cubie.quaternion.normalize();
+        });
+
+        cube.remove(pivot);
+        busy = false;
+        controls.enabled = true;
+
+        if (notation) {
+          moveHistory = [...moveHistory, notation];
+          notifyMove(notation);
+        }
+
+        resolve();
+      }
+
+      requestAnimationFrame(step);
+    });
+  }
+
+  function rotateSlice(axis, layer, angle, notation = null) {
+    const task = queue.then(() => animateSlice(axis, layer, angle, notation));
+    queue = task.catch(() => {});
+    return task;
+  }
+
+  function move(notation) {
+    const parsed = parseMove(notation);
+    return rotateSlice(
+      parsed.axis,
+      parsed.layer,
+      parsed.angle,
+      parsed.notation,
+    );
+  }
+
+  function getSnapshot() {
+    return {
+      busy,
+      moveHistory: [...moveHistory],
+      cubies: cubies.map((cubie) => ({
+        home: cubie.userData.home.toArray(),
+        position: cubie.userData.grid.toArray(),
+        orientation: cubie.quaternion.toArray(),
+      })),
+    };
+  }
+
+  function projectDirection(point, direction) {
+    cube.updateMatrixWorld(true);
+
+    const start = cube.localToWorld(point.clone()).project(camera);
+    const end = cube
+      .localToWorld(point.clone().add(direction))
+      .project(camera);
+
+    return new THREE.Vector2(end.x - start.x, -(end.y - start.y)).normalize();
+  }
+
+  function chooseSlice(dragState, endX, endY) {
+    const screenDrag = new THREE.Vector2(
+      endX - dragState.startX,
+      endY - dragState.startY,
+    );
+
+    if (screenDrag.length() < DRAG_THRESHOLD) return null;
+    screenDrag.normalize();
+
+    const cubie = dragState.sticker.userData.cubie;
+    const grid = cubie.userData.grid.clone();
+    const normal = dragState.sticker.userData.normal
+      .clone()
+      .applyQuaternion(cubie.quaternion);
+    roundVector(normal);
+
+    const point = grid
+      .clone()
+      .multiplyScalar(CUBIE_SPACING)
+      .add(normal.clone().multiplyScalar(0.55));
+
+    const candidates = [];
+
+    for (const axis of ["x", "y", "z"]) {
+      if (Math.abs(normal[axis]) > 0.5) continue;
+
+      const layer = Math.round(grid[axis]);
+      if (layer === 0) continue;
+
+      const velocity = AXIS_VECTORS[axis].clone().cross(point).normalize();
+      const projected = projectDirection(point, velocity);
+      const alignment = screenDrag.dot(projected);
+
+      candidates.push({
+        axis,
+        layer,
+        alignment,
+        score: Math.abs(alignment),
+      });
+    }
+
+    candidates.sort((a, b) => b.score - a.score);
+    const best = candidates[0];
+    if (!best || best.score < 0.35) return null;
+
+    const angle = Math.sign(best.alignment) * (Math.PI / 2);
+    return {
+      axis: best.axis,
+      layer: best.layer,
+      angle,
+      notation: moveNameForSlice(best.axis, best.layer, angle),
+    };
+  }
+
+  const raycaster = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+
+  function stickerAtPointer(event) {
+    const rect = canvas.getBoundingClientRect();
+    pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+    pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+    raycaster.setFromCamera(pointer, camera);
+    return raycaster.intersectObjects(stickerMeshes, false)[0]?.object ?? null;
+  }
+
+  function handlePointerDown(event) {
+    if (busy || event.button !== 0) return;
+
+    const sticker = stickerAtPointer(event);
+    if (!sticker) return;
+
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    controls.enabled = false;
+
+    sticker.material.emissive.setHex(0x242424);
+    drag = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      sticker,
+    };
+  }
+
+  function handlePointerMove(event) {
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    event.preventDefault();
+  }
+
+  function handlePointerUp(event) {
+    if (!drag || drag.pointerId !== event.pointerId) return;
+
+    event.preventDefault();
+    drag.sticker.material.emissive.setHex(0x000000);
+
+    const selectedSlice = chooseSlice(drag, event.clientX, event.clientY);
+    drag = null;
+    controls.enabled = true;
+
+    if (selectedSlice) {
+      rotateSlice(
+        selectedSlice.axis,
+        selectedSlice.layer,
+        selectedSlice.angle,
+        selectedSlice.notation,
+      );
+    }
+  }
+
+  canvas.addEventListener("pointerdown", handlePointerDown, true);
+  window.addEventListener("pointermove", handlePointerMove, true);
+  window.addEventListener("pointerup", handlePointerUp, true);
+  window.addEventListener("pointercancel", handlePointerUp, true);
+
+  function handleKeyboard(event) {
+    if (event.repeat || event.target instanceof HTMLInputElement) return;
+    const key = event.key.toUpperCase();
+    if (!MOVE_DEFINITIONS[key]) return;
+
+    event.preventDefault();
+    move(`${key}${event.shiftKey ? "'" : ""}`);
+  }
+
+  window.addEventListener("keydown", handleKeyboard);
 
   function resize() {
     const width = canvas.clientWidth;
@@ -124,9 +475,11 @@ export function createCubeViewer(canvas) {
   animate();
 
   return {
-    scene,
-    cube,
-    camera,
-    renderer,
+    move,
+    getSnapshot,
+    onMove(listener) {
+      moveListeners.add(listener);
+      return () => moveListeners.delete(listener);
+    },
   };
 }
